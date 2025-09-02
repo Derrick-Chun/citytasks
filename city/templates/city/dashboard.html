@@ -1,0 +1,36 @@
+{% extends 'city/base.html' %}
+{% block content %}
+<section class="panel">
+  <h2>Requests</h2>
+
+  <!-- NEW: counters go here -->
+  <div id="counters" class="counters"></div>
+
+  <form id="filters" class="filters">
+    <select name="status">
+      <option value="">All Statuses</option>
+      <option value="NEW">New</option>
+      <option value="IN_PROGRESS">In Progress</option>
+      <option value="RESOLVED">Resolved</option>
+    </select>
+    <select name="priority">
+      <option value="">All Priorities</option>
+      <option value="HIGH">High</option>
+      <option value="MED">Medium</option>
+      <option value="LOW">Low</option>
+    </select>
+    <select name="category">
+      <option value="">All Categories</option>
+      {% for c in categories %}
+        <option value="{{ c.id }}">{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <button id="applyFilters">Apply</button>
+  </form>
+
+  <div id="list"></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.CityTasks && CityTasks.initList();</script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'city/base.html' %}
+{% block content %}
+<section class="panel">
+  <h2>#{{ r.id }} — {{ r.title }}</h2>
+  <p class="muted">{{ r.category.name }} • Priority: {{ r.get_priority_display }} • Status: {{ r.get_status_display }}</p>
+  <p>{{ r.description }}</p>
+  <p>SLA Due: <strong>{{ r.sla_due }}</strong> • Health: <span class="badge {{ r.sla_state }}">{{ r.sla_state|capfirst }}</span></p>
+
+  <h3>Assignees</h3>
+  <ul>
+    {% for u in r.assignees.all %}<li>{{ u.username }}</li>{% empty %}<li>None</li>{% endfor %}
+  </ul>
+
+  <h3>Timeline</h3>
+  <ul id="timeline">
+    {% for up in r.updates.all %}
+      <li><strong>{{ up.get_status_display }}</strong> — {{ up.note }} <span class="muted">by {{ up.changed_by }} • {{ up.created_at }}</span></li>
+    {% endfor %}
+  </ul>
+
+  {% if user.is_staff or user in r.assignees.all %}
+  <form id="statusForm" data-request="{{ r.id }}">
+    {% csrf_token %}
+    <label>New Status
+      <select name="status">
+        <option value="NEW">New</option>
+        <option value="IN_PROGRESS">In Progress</option>
+        <option value="RESOLVED">Resolved</option>
+      </select>
+    </label>
+    <label>Note <input type="text" name="note" placeholder="Optional note"></label>
+    <button>Add Update</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.CityTasks && CityTasks.initDetail({{ r.id }});</script>
+{% endblock %}

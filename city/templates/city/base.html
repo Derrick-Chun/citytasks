@@ -1,0 +1,52 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{% block title %}CityTasks{% endblock %}</title>
+  <link rel="icon" href="{% static 'city/favicon.ico' %}">
+  <link rel="stylesheet" href="{% static 'city/styles.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand" href="/">CityTasks</a>
+      <nav class="nav">
+        <a href="/">Requests</a>
+        <a href="/requests/new/">New</a>
+        {% if user.is_staff %}
+          <a href="/dashboard/">Dashboard</a>
+          <a href="/admin/">Admin</a>
+        {% endif %}
+      </nav>
+    </div>
+    <div class="topbar-right">
+      {% if user.is_authenticated %}
+        <span class="hello">Hi, {{ user.username }}</span>
+        <form method="post" action="{% url 'logout' %}" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="linkish">Log out</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Log in</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="msg {{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{% static 'city/app.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
